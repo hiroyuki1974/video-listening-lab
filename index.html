@@ -1,20 +1,54 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Listening Lab｜動画レッスン</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Daily Listening｜動画レッスン</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#eef2f6;color:#172941;font:16px/1.5 -apple-system,"Hiragino Sans",sans-serif}main{max-width:620px;margin:auto;background:white;min-height:100vh;padding-bottom:60px}header{background:#101e35;color:white;padding:13px 16px;display:flex;align-items:center;justify-content:space-between}b{font-weight:650}header b{letter-spacing:.04em}header i{display:inline-block;width:18px;height:18px;border-radius:50%;background:#ffbb50;box-shadow:0 0 12px #ff9b4188;vertical-align:-3px;margin-right:10px}small,summary,label,a,#status{font-size:14px}section,footer,details{padding:12px 15px}#dock{position:sticky;top:0;background:#101e35;z-index:2;color:white;box-shadow:0 4px 12px #0d193122}iframe{display:block;width:100%;aspect-ratio:16/9;min-width:200px;min-height:200px;border:0}#status{padding:7px 14px;color:#e5efff}h1{font-size:21px;margin:0 0 8px}button,select,textarea{font:inherit;color:inherit;background:#edf3f8;border:1px solid #d5dfe9;border-radius:9px;min-height:42px;padding:6px 10px;touch-action:manipulation}button{cursor:pointer;font-size:14px}button:active{transform:scale(.98)}.controls{display:flex;gap:10px}.controls label{flex:1}select{width:100%;margin-top:3px}a,summary{color:#125d9a}summary{cursor:pointer}details{border-top:1px solid #e1e7ef}article{border-top:1px solid #d9e2eb;padding:14px 15px;scroll-margin-top:390px}article.on{background:#f0f8ff;box-shadow:inset 4px 0 #1870c4}.line{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums}.line small{color:#45617a}.play{background:#145b9d;color:white;border:0;width:76px;font-weight:bold}.join{font-size:12px;color:#984200;background:#fff0da;border-radius:5px;padding:3px 5px;margin-left:auto}p{margin:9px 0;font-size:17px}p[lang]{font-family:Georgia,serif;font-size:19px}.marks{display:flex;gap:5px;flex-wrap:wrap}.marks button{flex:auto;padding:4px 6px;min-height:38px}.marks [aria-pressed=true]{color:white;background:#97500d}.marks button:first-child[aria-pressed=true]{background:#087565}textarea{width:100%;min-height:95px}footer{background:#f4f8fc}#copy{background:#123b64;color:white;width:100%}#progress{color:#255782}#dock button{background:#233e61;border:0;min-height:36px;white-space:nowrap;margin-right:8px} @media(max-height:530px){#dock{position:relative}iframe{height:210px}}
-</style>
-<div id="loading" role="status" style="max-width:480px;margin:12vh auto;padding:24px"><b>Listening Lab</b><p id="message">教材を確認中…</p></div><main hidden><header><b><i></i>Listening Lab</b><small>動画レッスン</small></header>
-<div id="dock"><iframe id="yt" title="公式動画" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="line"><div id="status" style="flex:1" aria-live="polite">準備中… 初回は動画の ▶ をタップ</div><button id="stop">停止</button></div></div>
+*{box-sizing:border-box}
+body{--bg:#f2f5f7;--card:#fff;--ink:#162d42;--sub:#526579;--line:#dbe4e9;--accent:#006e66;--btn-bg:#006e66;--btn-ink:#fff;--tint:#e2f4ee;margin:0;color:var(--ink);background:var(--bg);font:16px/1.5 "Hiragino Sans",Meiryo,Arial,sans-serif;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+body.dark{--bg:#0e1824;--ink:#e6eef6;--card:#182534;--sub:#9eb3c6;--line:#2d3f52;--accent:#6db5a6;--btn-bg:#216b5d;--btn-ink:#edf6f4;--tint:#1b3838;color-scheme:dark}
+header{position:sticky;top:0;z-index:4;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 3px 15px #1232}
+nav,.row,.track{display:flex;align-items:center;gap:5px;justify-content:space-between}
+.wrap,main{max-width:670px;margin:auto;padding:5px 12px}
+main{font-size:var(--size,17px);padding-bottom:70px}
+button,select,summary,label{cursor:pointer;touch-action:manipulation}
+button,select{color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;font:600 14px inherit;min-height:40px;padding:0 8px}
+nav button{min-height:34px;border:0;padding:0 13px}
+small,.sub,.track{color:var(--sub);font-size:13px}
+b,strong,summary{color:var(--accent)}
+.primary,button[aria-pressed=true]{background:var(--btn-bg);color:var(--btn-ink);border-color:transparent}
+button:disabled{opacity:.5}
+.track{font-variant-numeric:tabular-nums;min-height:31px}
+input{accent-color:var(--btn-bg)}
+#seek{flex:1;min-width:30px;width:100%;height:25px}
+.row{gap:6px}
+.row button{flex:1;min-height:45px;padding:0 2px}
+#play{flex:1.6}
+article,details,.tile{display:block;width:100%;text-align:left;padding:13px;margin:11px 0;border-radius:15px;background:var(--card);border:1px solid var(--line);scroll-margin-top:155px}
+label{display:flex;gap:7px;align-items:baseline;padding:9px 6px;border-radius:8px;margin-top:3px}
+label:has(:checked){background:var(--tint)}
+label input{flex:none;margin:0}
+h1{font-size:1.2em;margin:14px 0 4px}
+h2{font-size:1em;margin:0 0 6px}
+summary{font-weight:700}
+p{margin:6px 0 10px}
+section{padding:10px 0;border-bottom:1px solid var(--line)}
+.wide{width:100%;font-size:16px;min-height:47px}
+.mini{min-height:32px;padding:0 10px;font-size:13px;margin-left:8px}
+.tag{font-weight:700;font-size:12px;letter-spacing:1px;color:var(--accent);margin-right:auto}
+.rstatus,#notice{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0}
+[hidden]{display:none!important}
+details .row{margin:7px 0 10px}
+details .row button{font-size:14px;min-height:46px;flex:1}
+details section strong[lang=en]{display:block;margin:8px 0;color:var(--ink)}
+@media(max-width:370px){.wrap{padding:4px 6px}.row{gap:3px}button,select{padding:0 5px;font-size:13px}}
 
-<style>details>summary{font-size:17px;font-weight:bold;padding:4px 0}article{padding:10px 0}button.choice{display:block;width:100%;text-align:left;margin:5px 0;font-size:16px}button[aria-pressed=true]{background:#105b95;color:white}#script[data-mode=en] .ja,#script[data-mode=ja] .en{display:none}.ja{font-size:16px;color:#34506c}h2{font-size:18px}#grade{width:100%;background:#145b9d;color:white;font-size:16px}#result{color:#085d51}.line{flex-wrap:wrap}a{display:inline-block;padding:6px 0}</style>
-<section><h1 id="title"></h1><small id="meta"></small>
-<p>最初は字幕なしで聞き、3問に答えましょう。</p><div id="quiz"></div><button id="grade">答え合わせ</button><div id="result" aria-live="polite"></div></section>
-<details><summary>英文・和訳と区間再生</summary><p><small><span id="note"></span></small></p>
-<label>表示<select id="mode"><option value="both">英日交互</option><option value="en">英文のみ</option><option value="ja">和訳のみ</option></select></label>
-<div id="notice">英文を読み込み中…</div><div id="script"></div></details>
-<details><summary>重要表現 5選</summary><div id="words"></div></details>
-<details><summary>聞き取りのコツ・復唱 2文</summary><p>停止したら声に出すか、頭の中で復唱します。もう一度聞くには同じボタンを押してください。</p><div id="practice"></div></details>
-<footer><a id="src" target="_blank" rel="noopener">公式原稿</a>　<a id="watch" target="_blank" rel="noopener">公式動画</a></footer></main>
-<script>const $=id=>document.getElementById(id);
+nav{margin-bottom:5px}iframe{display:block;border:0;width:100%;height:clamp(200px,54vw,310px);background:#111}
+button{font-family:inherit;font-weight:600}a{color:var(--accent)}footer{display:flex;gap:20px;margin:20px 0;font-size:14px}article,details,label{scroll-margin-top:calc(clamp(200px,54vw,310px) + 62px)}section:last-child{border:0}p[lang=en]{line-height:1.6}#loading{margin:12vh auto;padding:18px;max-width:490px}
+@media(max-height:560px){header{position:static}iframe{height:210px}article,details,label{scroll-margin-top:8px}}
+</style></head><body>
+<div id="loading" role="status"><b>Daily Listening</b><p id="message">教材を確認中…</p></div>
+<header hidden id="top"><div class="wrap"><nav><span id="badge" class="tag">VIDEO</span><button id="font">文字</button><button id="theme">夜間</button></nav>
+<iframe id="yt" title="公式動画" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></header>
+<main id="page" hidden></main>
+<script>
+const $=id=>document.getElementById(id);
 async function openLesson(){
 const args=new URLSearchParams(location.hash.slice(1));
 history.replaceState(null,'',location.pathname);
@@ -29,44 +63,40 @@ if(!/^[a-zA-Z0-9_-]{11}$/.test(L.videoId)||new URL(L.source).protocol!=='https:'
 launch(L);
 }
 openLesson().catch(()=>{$('message').textContent='教材を開けませんでした。メールのリンクからSafariで再度開いてください。'});
+
 function launch(L){
-$('title').textContent=L.title;$('meta').textContent=L.meta;$('note').textContent=L.note;
-$('watch').href='https://www.youtube.com/watch?v='+L.videoId;
-const data=L.segments.map(s=>[s.start_ms,s.end_ms,s.words]),cues=L.segments.map(s=>s.bounds),fmt=n=>(n/1000).toFixed(2);
-let player,ready=false,active=null,answers=[],texts=L.segments.map(x=>x.en);
-$('src').href=L.source;
-const btn=id=>'<button class="play" onclick="play('+(id-1)+')">▶ '+String(id).padStart(2,'0')+'</button>';
-$('quiz').innerHTML=L.questions.map(([q,opts],i)=>'<p><b>'+(i+1)+'. '+q+'</b></p><div id="g'+i+'">'+opts.concat('聞き取れなかった').map((x,j)=>'<button class="choice" aria-pressed="false" onclick="pick('+i+','+j+')">'+(j<3?'ABC'[j]+'. ':'')+x+'</button>').join('')+'</div>').join('');
-function pick(i,j){answers[i]=j;Array.from($('g'+i).children).forEach((b,k)=>b.setAttribute('aria-pressed',j===k));$('result').textContent=''}
-$('grade').onclick=()=>{let score=0;let html=L.questions.map(([q,o,k,n,ids],i)=>{let ok=answers[i]===k;if(ok)score++;return '<p><b>'+(i+1)+(ok?' ○ ':' ・正解 ')+o[k]+'</b></p>'+n+'<p>'+ids.map(btn).join(' ')+'</p>'}).join('');$('result').innerHTML='<h2>正解 '+score+' / 3</h2>'+html};
-$('script').innerHTML=L.segments.map(x=>'<article id="r'+(x.id-1)+'">'+btn(x.id)+' <small>'+fmt(x.start_ms-400)+' 秒</small><p class="en" lang="en" data-id="'+x.id+'"></p><p class="ja">'+x.ja+'</p></article>').join('');
-$('mode').onchange=()=>$('script').dataset.mode=$('mode').value;
-$('words').innerHTML=L.vocab.map(([w,j,id])=>'<p>'+btn(id)+' <b>'+w+'</b>　'+j+'</p>').join('');
-$('practice').innerHTML=L.repeat.map((id,i)=>'<article>'+btn(id)+'<p lang="en" data-id="'+id+'"></p>'+L.tips[i]+'</article>').join('');
-function render(){document.querySelectorAll('[data-id]').forEach(p=>{let i=p.dataset.id-1;p.textContent=texts[i]||cues[i].join(' … ')})}
-render();
-const statusText=s=>$('status').textContent=s;
-function stop(){active=null;if(ready)player.pauseVideo();document.querySelector('.on')?.classList.remove('on');statusText('停止中')}
-$('stop').onclick=stop;
-function play(i){
-if(!ready){statusText('動画の ▶ を一度タップしてください');return}
-document.querySelector('.on')?.classList.remove('on');
-let [a,b]=i<0?[0,6000]:data[i];if(i>=0){a=Math.max(0,a-400);b=Math.min(L.durationMs,b-200);$('r'+i).classList.add('on')}
-active={a,b,start:performance.now(),ok:false};statusText((i<0?'冒頭':'区間 '+(i+1))+'　'+fmt(a)+'–'+fmt(b)+' 秒');
-player.seekTo(a/1000,true);player.playVideo()}
-
-setInterval(()=>{let x=active;if(!x||!ready)return;let t=player.getCurrentTime()*1000,dt=performance.now()-x.start;
-if(!x.ok&&dt>8000){stop();statusText('動画本体の ▶ を押してから区間を再選択');return}
-if(player.getPlayerState()!==1)return;
-if(!x.ok&&dt>100&&t>=x.a-1800&&t<x.b)x.ok=true;
-if(x.ok&&t>=x.b){active=null;player.pauseVideo();statusText('停止 '+fmt(t)+' 秒（設定 '+fmt(x.b)+' 秒）')}
-},35);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)stop()});
-window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('yt',{events:{onReady:()=>{ready=true;statusText('動画の ▶ でスタート')},onError:e=>{active=null;statusText('再生エラー '+e.data+' · 下部の公式リンクで確認')},onAutoplayBlocked:()=>statusText('動画本体の ▶ をタップしてください')}})};
-$('yt').src='https://www.youtube.com/embed/'+L.videoId+'?enablejsapi=1&playsinline=1&origin='+encodeURIComponent(location.origin);
-
-window.play=play;window.pick=pick;
-$('notice').textContent=texts.every(Boolean)?'':'英文は下の公式原稿で確認できます。';
-$('loading').hidden=true;document.querySelector('main').hidden=false;
-const api=document.createElement('script');api.src='https://www.youtube.com/iframe_api';document.head.appendChild(api);
-}</script></html>
+const page=$('page'),abc='ABCDE';
+function node(parent,tag,text,cls){const el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;parent.append(el);return el}
+function fold(title){let d=node(page,'details');node(d,'summary',title);return d}
+let dark=false,sizeIdx=1;
+try{let p=JSON.parse(localStorage.getItem('videoPrefs'));if(p){dark=!!p.dark;sizeIdx=p.size}}catch{}
+function prefs(){document.body.classList.toggle('dark',dark);$('theme').textContent=dark?'昼間':'夜間';const px=[15,17,19,21][sizeIdx];$('font').textContent='文字 '+px;document.body.style.setProperty('--size',px+'px');try{localStorage.setItem('videoPrefs',JSON.stringify({dark,size:sizeIdx}))}catch{}}
+$('font').onclick=()=>{sizeIdx=(sizeIdx+1)%4;prefs()};$('theme').onclick=()=>{dark=!dark;prefs()};prefs();
+$('badge').textContent='VIDEO　'+(L.meta.match(/\d+ WPM/)||[''])[0];
+$('yt').title=L.title;$('yt').src='https://www.youtube.com/embed/'+L.videoId+'?playsinline=1&controls=1';
+node(page,'div',L.category||'動画レッスン','tag');node(page,'h1',L.title);
+if(L.intro)node(page,'p',L.intro,'sub');
+node(page,'div',L.meta,'sub');node(page,'p','まずは字幕なしで動画を通して見て、3問に答えてください。','sub');
+let groups=L.groups||[L.segments.map(s=>s.id)],parts=L.segments;
+function block(ids,lang){const rows=ids.map(id=>parts.find(x=>x.id===id));if(lang==='en'&&rows.some(x=>!x.en))return '英文を取得できませんでした。公式原稿をご覧ください。';return rows.map(x=>x[lang]).join(lang==='en'?' ':'').replace(/\s+([.,!?])/g,'$1')}
+function para(t,ids,lang){const p=node(t,'p');p.lang=lang;let line=block(ids,lang);
+if(lang==='en'){const terms=L.vocab.map(x=>x[0]).sort((a,b)=>b.length-a.length);while(line){const hit=terms.map(w=>[line.toLowerCase().indexOf(w.toLowerCase()),w.length]).filter(x=>x[0]>=0).sort((a,b)=>a[0]-b[0])[0];if(!hit)break;p.append(line.slice(0,hit[0]));node(p,'strong',line.slice(hit[0],hit[0]+hit[1]));line=line.slice(hit[0]+hit[1])}}p.append(line)}
+const questions=L.questions.map(([q,opts,k,reason,ids],i)=>{
+const box=node(page,'article');node(box,'div','Q'+(i+1)+'  /  '+(L.focus?.[i]||'内容理解'),'tag');node(box,'h2',q);
+const choices=opts.slice();if(L.extra?.[i])choices.push(L.extra[i]);choices.push('聞き取れなかった');
+const radios=choices.map((c,j)=>{const label=node(box,'label'),input=node(label,'input');input.type='radio';input.name='q'+i;input.value=abc[j];node(label,'span',abc[j]+'. '+c);return input});
+return {box,radios,k,feedback:node(box,'b')}});
+const score=node(page,'p');score.setAttribute('role','status');const grade=node(page,'button','3問を採点','wide primary');
+const en=fold('英文スクリプト'),ja=fold('和訳'),both=fold('英文と和訳を交互に読む');
+for(const ids of groups){para(node(en,'section'),ids,'en');para(node(ja,'section'),ids,'ja');const t=node(both,'section');para(t,ids,'en');para(t,ids,'ja')}
+const words=fold('重要表現と例文');L.vocab.forEach(([w,m],i)=>{let t=node(words,'section');node(t,'strong',w+' ・ '+m);for(const x of L.examples?.[i]||[])node(t,'p',x)});
+const tips=fold('Listening Tips');L.tips.forEach((x,i)=>{let t=node(tips,'section');node(t,'strong',L.tipNames?.[i]||'Tip '+(i+1));node(t,'p',x)});
+const ex=fold('正解と解説');ex.hidden=true;L.questions.forEach(([q,o,k,r,ids],i)=>{let t=node(ex,'section');node(t,'strong','Q'+(i+1)+' 正解 '+abc[k]+' ・ '+o[k]);para(t,ids,'en');para(t,ids,'ja');node(t,'p',r)});
+const again=node(page,'button','もう一度解く','wide');again.hidden=true;
+grade.onclick=()=>{const ans=questions.map(x=>x.radios.findIndex(r=>r.checked));if(ans.includes(-1)){score.textContent='未回答の問題があります。聞き取れなければ '+abc[questions[ans.indexOf(-1)].radios.length-1]+' を選んでください。';return}
+let n=0;questions.forEach((x,i)=>{const ok=x.k===ans[i];if(ok)n++;x.feedback.textContent=ok?'正解':'正解は '+abc[x.k];x.radios.forEach(r=>r.disabled=true)});score.textContent=n+' / 3 問正解';grade.hidden=true;ex.hidden=again.hidden=false};
+again.onclick=()=>{questions.forEach(x=>{x.radios.forEach(r=>{r.disabled=false;r.checked=false});x.feedback.textContent=''});score.textContent='';grade.hidden=false;ex.hidden=again.hidden=true;page.querySelectorAll('details').forEach(d=>d.open=false);questions[0].box.scrollIntoView()};
+const f=node(page,'footer');for(const [text,url] of [['公式原稿',L.source],['公式動画','https://www.youtube.com/watch?v='+L.videoId]]){const a=node(f,'a',text);a.href=url;a.target='_blank';a.rel='noopener'}
+$('loading').hidden=true;$('top').hidden=page.hidden=false;
+}
+</script></body></html>
