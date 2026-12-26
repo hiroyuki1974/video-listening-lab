@@ -72,8 +72,38 @@ let dark=false,sizeIdx=1;
 try{let p=JSON.parse(localStorage.getItem('videoPrefs'));if(p){dark=!!p.dark;sizeIdx=p.size}}catch{}
 function prefs(){document.body.classList.toggle('dark',dark);$('theme').textContent=dark?'昼間':'夜間';const px=[15,17,19,21][sizeIdx];$('font').textContent='文字 '+px;document.body.style.setProperty('--size',px+'px');try{localStorage.setItem('videoPrefs',JSON.stringify({dark,size:sizeIdx}))}catch{}}
 $('font').onclick=()=>{sizeIdx=(sizeIdx+1)%4;prefs()};$('theme').onclick=()=>{dark=!dark;prefs()};prefs();
-$('badge').textContent='VIDEO　'+(L.meta.match(/\d+ WPM/)||[''])[0];
-$('yt').title=L.title;$('yt').src='https://www.youtube.com/embed/'+L.videoId+'?playsinline=1&controls=1';
+$('badge').textContent='VIDEO '+(L.meta.match(/\d+ WPM/)||[''])[0];
+const base='https://www.youtube.com/embed/'+L.videoId+'?playsinline=1&controls=1&enablejsapi=1&origin='+encodeURIComponent(location.origin);
+$('yt').title=L.title;$('yt').src=base;
+let ytPlayer=null,ytReady=false;
+function attachYt(){
+  if(ytPlayer||!window.YT?.Player)return;
+  ytPlayer=new YT.Player('yt',{events:{onReady:()=>{ytReady=true}}});
+}
+function pauseVideo(){
+  if(ytReady&&ytPlayer?.pauseVideo){try{ytPlayer.pauseVideo();return}catch{}}
+  try{$('yt').contentWindow?.postMessage('{"event":"command","func":"pauseVideo","args":""}','https://www.youtube.com')}catch{}
+}
+function jumpVideo(sec){
+  if(ytReady&&ytPlayer?.seekTo){
+    try{
+      const st=ytPlayer.getPlayerState?.();
+      if(st===1||st===2||st===0||st===3){ytPlayer.seekTo(sec,true);ytPlayer.playVideo()}
+      else if(ytPlayer.loadVideoById){ytPlayer.loadVideoById({videoId:L.videoId,startSeconds:sec})}
+      else{ytPlayer.seekTo(sec,true);ytPlayer.playVideo()}
+      return true;
+    }catch{}
+  }
+  try{
+    const w=$('yt').contentWindow;
+    if(w){
+      w.postMessage(JSON.stringify({event:'command',func:'seekTo',args:[sec,true]}),'https://www.youtube.com');
+      w.postMessage('{"event":"command","func":"playVideo","args":""}','https://www.youtube.com');
+      return true;
+    }
+  }catch{}
+  return false;
+}
 node(page,'div',L.category||'動画レッスン','tag');node(page,'h1',L.title);
 if(L.intro)node(page,'p',L.intro,'sub');
 node(page,'div',L.meta,'sub');node(page,'p','まずは字幕なしで動画を通して見て、3問に答えてください。','sub');
@@ -95,7 +125,6 @@ let stopPractice=()=>{};
 if(L.repeat?.length){
  const panel=fold('リピーティング ・ 重点2文');
  node(panel,'p','1文聞いたら、英文から目を離して同じリズムで繰り返しましょう。電車では声に出さず、頭の中で練習できます。','sub');
- const video=$('yt'),base=video.src;
  const status=node(panel,'p','','sub');status.setAttribute('role','status');
  let active=null,timer=0,cycle=0;
  stopPractice=()=>{
@@ -117,7 +146,7 @@ if(L.repeat?.length){
      loop.onclick=()=>{looping=!looping;loop.setAttribute('aria-pressed',String(looping));loop.textContent='ループ '+(looping?'ON':'OFF');if(!looping&&active?.audio===audio&&audio.ended)stopPractice()};
      play.onclick=()=>{
        if(active?.audio===audio){stopPractice();return}
-       stopPractice();video.src=base;active={audio,play};const version=cycle;
+       stopPractice();pauseVideo();active={audio,play};const version=cycle;
        function start(){if(version!==cycle)return;play.textContent='■ 停止';audio.currentTime=0;audio.play().catch(()=>{if(version===cycle){stopPractice();status.textContent='音声を再生できません。公式動画をご利用ください。'}})}
        audio.onended=()=>{if(version!==cycle)return;if(!looping){stopPractice();return}play.textContent='練習中 ■';timer=setTimeout(start,Math.max(2000,audio.duration*1000))};
        start();
@@ -126,8 +155,12 @@ if(L.repeat?.length){
    const sec=L.practiceStarts?.[i];
    if(Number.isInteger(sec)&&sec>=0&&sec*1000<L.durationMs){
      const jump=node(box,'button','▶ 動画で聞く（約'+sec+'秒から）','wide');
-     jump.onclick=()=>{stopPractice();video.src=base+'&start='+sec+'&autoplay=1'};
-     node(box,'p','再生が始まらない場合は動画の ▶ をタップ。文末で一時停止してください。','sub');
+     const note=node(box,'p','再生が始まらない場合は動画の ▶ をタップ。文末で一時停止してください。','sub');
+     jump.onclick=()=>{
+       stopPractice();
+       if(!jumpVideo(sec)){$('yt').src=base+'&start='+sec+'&autoplay=1'}
+       note.textContent='約'+sec+'秒へ移動しました。始まらない場合は上の動画 ▶ をタップしてください。';
+     };
    }
  });
  panel.ontoggle=()=>{if(!panel.open)stopPractice()};
@@ -142,6 +175,6 @@ let n=0;questions.forEach((x,i)=>{const ok=x.k===ans[i];if(ok)n++;x.feedback.tex
 again.onclick=()=>{stopPractice();questions.forEach(x=>{x.radios.forEach(r=>{r.disabled=false;r.checked=false});x.feedback.textContent=''});score.textContent='';grade.hidden=false;ex.hidden=again.hidden=true;page.querySelectorAll('details').forEach(d=>d.open=false);questions[0].box.scrollIntoView()};
 const f=node(page,'footer');for(const [text,url] of [['公式原稿',L.source],['公式動画','https://www.youtube.com/watch?v='+L.videoId]]){const a=node(f,'a',text);a.href=url;a.target='_blank';a.rel='noopener'}
 $('loading').hidden=true;$('top').hidden=page.hidden=false;
+if(window.YT?.Player){attachYt()}else{const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{prev?.();attachYt()};const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';document.head.append(sc)}
 }
 </script></body></html>
-
