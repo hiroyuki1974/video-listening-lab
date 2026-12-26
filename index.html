@@ -91,12 +91,57 @@ const en=fold('英文スクリプト'),ja=fold('和訳'),both=fold('英文と和
 for(const ids of groups){para(node(en,'section'),ids,'en');para(node(ja,'section'),ids,'ja');const t=node(both,'section');para(t,ids,'en');para(t,ids,'ja')}
 const words=fold('重要表現と例文');L.vocab.forEach(([w,m],i)=>{let t=node(words,'section');node(t,'strong',w+' ・ '+m);for(const x of L.examples?.[i]||[])node(t,'p',x)});
 const tips=fold('Listening Tips');L.tips.forEach((x,i)=>{let t=node(tips,'section');node(t,'strong',L.tipNames?.[i]||'Tip '+(i+1));node(t,'p',x)});
+let stopPractice=()=>{};
+if(L.repeat?.length){
+ const panel=fold('リピーティング ・ 重点2文');
+ node(panel,'p','1文聞いたら、英文から目を離して同じリズムで繰り返しましょう。電車では声に出さず、頭の中で練習できます。','sub');
+ const video=$('yt'),base=video.src;
+ const status=node(panel,'p','','sub');status.setAttribute('role','status');
+ let active=null,timer=0,cycle=0;
+ stopPractice=()=>{
+   cycle++;clearTimeout(timer);
+   if(active){active.audio.pause();active.play.textContent='▶ 見本音声';active=null}
+   status.textContent='';
+ };
+ L.repeat.slice(0,2).forEach((id,i)=>{
+   const part=parts.find(s=>s.id===id);if(!part)return;
+   const box=node(panel,'section');node(box,'strong','Practice '+(i+1),'tag');
+   if(part.en)para(box,[id],'en');para(box,[id],'ja');
+   if(L.practiceHints?.[i])node(box,'p',L.practiceHints[i],'sub');
+   const row=node(box,'div',null,'row');
+   const wav=L.practiceAudio?.[i];
+   if(wav&&wav.id===id&&part.en&&wav.en===part.en&&/^UklGR[A-Za-z0-9+/=]{50,1000000}$/.test(wav.base64)){
+     const audio=new Audio('data:audio/wav;base64,'+wav.base64);
+     const play=node(row,'button','▶ 見本音声','primary'),loop=node(row,'button','ループ OFF');
+     let looping=false;loop.setAttribute('aria-pressed','false');
+     loop.onclick=()=>{looping=!looping;loop.setAttribute('aria-pressed',String(looping));loop.textContent='ループ '+(looping?'ON':'OFF');if(!looping&&active?.audio===audio&&audio.ended)stopPractice()};
+     play.onclick=()=>{
+       if(active?.audio===audio){stopPractice();return}
+       stopPractice();video.src=base;active={audio,play};const version=cycle;
+       function start(){if(version!==cycle)return;play.textContent='■ 停止';audio.currentTime=0;audio.play().catch(()=>{if(version===cycle){stopPractice();status.textContent='音声を再生できません。公式動画をご利用ください。'}})}
+       audio.onended=()=>{if(version!==cycle)return;if(!looping){stopPractice();return}play.textContent='練習中 ■';timer=setTimeout(start,Math.max(2000,audio.duration*1000))};
+       start();
+     };
+   }
+   const sec=L.practiceStarts?.[i];
+   if(Number.isInteger(sec)&&sec>=0&&sec*1000<L.durationMs){
+     const jump=node(box,'button','▶ 動画で聞く（約'+sec+'秒から）','wide');
+     jump.onclick=()=>{stopPractice();video.src=base+'&start='+sec+'&autoplay=1'};
+     node(box,'p','再生が始まらない場合は動画の ▶ をタップ。文末で一時停止してください。','sub');
+   }
+ });
+ panel.ontoggle=()=>{if(!panel.open)stopPractice()};
+ window.addEventListener('pagehide',stopPractice);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPractice()});
+}
+
 const ex=fold('正解と解説');ex.hidden=true;L.questions.forEach(([q,o,k,r,ids],i)=>{let t=node(ex,'section');node(t,'strong','Q'+(i+1)+' 正解 '+abc[k]+' ・ '+o[k]);para(t,ids,'en');para(t,ids,'ja');node(t,'p',r)});
 const again=node(page,'button','もう一度解く','wide');again.hidden=true;
 grade.onclick=()=>{const ans=questions.map(x=>x.radios.findIndex(r=>r.checked));if(ans.includes(-1)){score.textContent='未回答の問題があります。聞き取れなければ '+abc[questions[ans.indexOf(-1)].radios.length-1]+' を選んでください。';return}
 let n=0;questions.forEach((x,i)=>{const ok=x.k===ans[i];if(ok)n++;x.feedback.textContent=ok?'正解':'正解は '+abc[x.k];x.radios.forEach(r=>r.disabled=true)});score.textContent=n+' / 3 問正解';grade.hidden=true;ex.hidden=again.hidden=false};
-again.onclick=()=>{questions.forEach(x=>{x.radios.forEach(r=>{r.disabled=false;r.checked=false});x.feedback.textContent=''});score.textContent='';grade.hidden=false;ex.hidden=again.hidden=true;page.querySelectorAll('details').forEach(d=>d.open=false);questions[0].box.scrollIntoView()};
+again.onclick=()=>{stopPractice();questions.forEach(x=>{x.radios.forEach(r=>{r.disabled=false;r.checked=false});x.feedback.textContent=''});score.textContent='';grade.hidden=false;ex.hidden=again.hidden=true;page.querySelectorAll('details').forEach(d=>d.open=false);questions[0].box.scrollIntoView()};
 const f=node(page,'footer');for(const [text,url] of [['公式原稿',L.source],['公式動画','https://www.youtube.com/watch?v='+L.videoId]]){const a=node(f,'a',text);a.href=url;a.target='_blank';a.rel='noopener'}
 $('loading').hidden=true;$('top').hidden=page.hidden=false;
 }
 </script></body></html>
+
