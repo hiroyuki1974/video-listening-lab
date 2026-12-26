@@ -19,7 +19,9 @@ input{accent-color:var(--btn-bg)}
 #seek{flex:1;min-width:30px;width:100%;height:25px}
 .row{gap:6px}
 .row button{flex:1;min-height:45px;padding:0 2px}
-#play{flex:1.6}
+.vctrl{margin-top:5px}
+.vctrl button{min-height:38px;font-size:13px}
+#vplay{flex:1.45}
 article,details,.tile{display:block;width:100%;text-align:left;padding:13px;margin:11px 0;border-radius:15px;background:var(--card);border:1px solid var(--line);scroll-margin-top:155px}
 label{display:flex;gap:7px;align-items:baseline;padding:9px 6px;border-radius:8px;margin-top:3px}
 label:has(:checked){background:var(--tint)}
@@ -40,12 +42,13 @@ details section strong[lang=en]{display:block;margin:8px 0;color:var(--ink)}
 @media(max-width:370px){.wrap{padding:4px 6px}.row{gap:3px}button,select{padding:0 5px;font-size:13px}}
 
 nav{margin-bottom:5px}iframe{display:block;border:0;width:100%;height:clamp(200px,54vw,310px);background:#111}
-button{font-family:inherit;font-weight:600}a{color:var(--accent)}footer{display:flex;gap:20px;margin:20px 0;font-size:14px}article,details,label{scroll-margin-top:calc(clamp(200px,54vw,310px) + 62px)}section:last-child{border:0}p[lang=en]{line-height:1.6}#loading{margin:12vh auto;padding:18px;max-width:490px}
+button{font-family:inherit;font-weight:600}a{color:var(--accent)}footer{display:flex;gap:20px;margin:20px 0;font-size:14px}article,details,label{scroll-margin-top:calc(clamp(200px,54vw,310px) + 106px)}section:last-child{border:0}p[lang=en]{line-height:1.6}#loading{margin:12vh auto;padding:18px;max-width:490px}
 @media(max-height:560px){header{position:static}iframe{height:210px}article,details,label{scroll-margin-top:8px}}
 </style></head><body>
 <div id="loading" role="status"><b>Daily Listening</b><p id="message">教材を確認中…</p></div>
 <header hidden id="top"><div class="wrap"><nav><span id="badge" class="tag">VIDEO</span><button id="font">文字</button><button id="theme">夜間</button></nav>
-<iframe id="yt" title="公式動画" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></header>
+<iframe id="yt" title="公式動画" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<div class="row vctrl"><button id="vtop">先頭</button><button id="vback">-5秒</button><button id="vplay" class="primary">▶ 再生</button><button id="vfwd">+5秒</button></div></div></header>
 <main id="page" hidden></main>
 <script>
 const $=id=>document.getElementById(id);
@@ -66,6 +69,7 @@ openLesson().catch(()=>{$('message').textContent='教材を開けませんでし
 
 function launch(L){
 const page=$('page'),abc='ABCDE';
+let stopPractice=()=>{};
 function node(parent,tag,text,cls){const el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;parent.append(el);return el}
 function fold(title){let d=node(page,'details');node(d,'summary',title);return d}
 let dark=false,sizeIdx=1;
@@ -75,10 +79,21 @@ $('font').onclick=()=>{sizeIdx=(sizeIdx+1)%4;prefs()};$('theme').onclick=()=>{da
 $('badge').textContent='VIDEO '+(L.meta.match(/\d+ WPM/)||[''])[0];
 const base='https://www.youtube.com/embed/'+L.videoId+'?playsinline=1&controls=1&enablejsapi=1&origin='+encodeURIComponent(location.origin);
 $('yt').title=L.title;$('yt').src=base;
-let ytPlayer=null,ytReady=false;
+let ytPlayer=null,ytReady=false,ytState=-1;
+function syncPlayBtn(st){
+  const b=$('vplay');if(!b)return;
+  b.textContent=(st===1||st===3)?'❚❚ 停止':'▶ 再生';
+}
 function attachYt(){
   if(ytPlayer||!window.YT?.Player)return;
-  ytPlayer=new YT.Player('yt',{events:{onReady:()=>{ytReady=true}}});
+  ytPlayer=new YT.Player('yt',{events:{
+    onReady:()=>{ytReady=true},
+    onStateChange:e=>{ytState=e.data;syncPlayBtn(ytState);if(ytState===1)stopPractice()}
+  }});
+}
+function playVideo(){
+  if(ytReady&&ytPlayer?.playVideo){try{ytPlayer.playVideo();return}catch{}}
+  try{$('yt').contentWindow?.postMessage('{"event":"command","func":"playVideo","args":""}','https://www.youtube.com')}catch{}
 }
 function pauseVideo(){
   if(ytReady&&ytPlayer?.pauseVideo){try{ytPlayer.pauseVideo();return}catch{}}
@@ -104,6 +119,24 @@ function jumpVideo(sec){
   }catch{}
   return false;
 }
+function shiftVideo(delta){
+  stopPractice();
+  let cur=0,dur=(L.durationMs||0)/1000;
+  if(ytReady&&ytPlayer?.getCurrentTime){
+    try{
+      cur=Number(ytPlayer.getCurrentTime())||0;
+      const d=Number(ytPlayer.getDuration?.())||0;
+      if(d>0)dur=d;
+    }catch{}
+  }
+  let target=Math.max(0,cur+delta);
+  if(dur>1)target=Math.min(dur-0.5,target);
+  jumpVideo(target);
+}
+$('vtop').onclick=()=>{stopPractice();jumpVideo(0)};
+$('vback').onclick=()=>{shiftVideo(-5)};
+$('vplay').onclick=()=>{if(ytState===1||ytState===3){pauseVideo();syncPlayBtn(2)}else{stopPractice();playVideo()}};
+$('vfwd').onclick=()=>{shiftVideo(5)};
 node(page,'div',L.category||'動画レッスン','tag');node(page,'h1',L.title);
 if(L.intro)node(page,'p',L.intro,'sub');
 node(page,'div',L.meta,'sub');node(page,'p','まずは字幕なしで動画を通して見て、3問に答えてください。','sub');
@@ -121,7 +154,6 @@ const en=fold('英文スクリプト'),ja=fold('和訳'),both=fold('英文と和
 for(const ids of groups){para(node(en,'section'),ids,'en');para(node(ja,'section'),ids,'ja');const t=node(both,'section');para(t,ids,'en');para(t,ids,'ja')}
 const words=fold('重要表現と例文');L.vocab.forEach(([w,m],i)=>{let t=node(words,'section');node(t,'strong',w+' ・ '+m);for(const x of L.examples?.[i]||[])node(t,'p',x)});
 const tips=fold('Listening Tips');L.tips.forEach((x,i)=>{let t=node(tips,'section');node(t,'strong',L.tipNames?.[i]||'Tip '+(i+1));node(t,'p',x)});
-let stopPractice=()=>{};
 if(L.repeat?.length){
  const panel=fold('リピーティング ・ 重点2文');
  node(panel,'p','1文聞いたら、英文から目を離して同じリズムで繰り返しましょう。電車では声に出さず、頭の中で練習できます。','sub');
@@ -155,11 +187,11 @@ if(L.repeat?.length){
    const sec=L.practiceStarts?.[i];
    if(Number.isInteger(sec)&&sec>=0&&sec*1000<L.durationMs){
      const jump=node(box,'button','▶ 動画で聞く（約'+sec+'秒から）','wide');
-     const note=node(box,'p','再生が始まらない場合は動画の ▶ をタップ。文末で一時停止してください。','sub');
+     const note=node(box,'p','再生が始まらない場合は動画の ▶ をタップ。止める・戻すは動画下のボタンが使えます。','sub');
      jump.onclick=()=>{
        stopPractice();
        if(!jumpVideo(sec)){$('yt').src=base+'&start='+sec+'&autoplay=1'}
-       note.textContent='約'+sec+'秒へ移動しました。始まらない場合は上の動画 ▶ をタップしてください。';
+       note.textContent='約'+sec+'秒へ移動しました。止める・戻すは動画下のボタンが使えます。';
      };
    }
  });
